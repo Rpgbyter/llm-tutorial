@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLMs, From Zero — An Interactive Tutorial</title>
+<style>
+:root{--bg:#0a0c12;--panel:#11141d;--panel2:#171b28;--ink:#eef1f8;--mut:#9aa3b8;--acc:#6ee7d8;--acc2:#a78bfa;--acc3:#fbbf24;--line:#262c3d;--ok:#34d399;--bad:#fb7185}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--acc)}
+header.hero{padding:72px 22px 48px;text-align:center;background:radial-gradient(700px 320px at 20% 0%,rgba(110,231,216,.18),transparent 60%),radial-gradient(700px 320px at 85% 10%,rgba(167,139,250,.2),transparent 60%)}
+header.hero h1{font-size:clamp(38px,7vw,72px);line-height:1.02;margin:0 0 14px;letter-spacing:-.03em}
+header.hero h1 span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+header.hero p{color:var(--mut);max-width:640px;margin:0 auto}
+nav{position:sticky;top:0;z-index:10;display:flex;gap:4px;overflow:auto;padding:10px 14px;background:rgba(10,12,18,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav a{white-space:nowrap;color:var(--mut);text-decoration:none;padding:7px 12px;border-radius:999px}
+nav a:hover{color:var(--ink);background:var(--panel2)}
+main{max-width:880px;margin:0 auto;padding:0 20px 80px}
+section{padding:44px 0 8px;border-top:1px solid var(--line)}
+section:first-of-type{border-top:0}
+.kicker{color:var(--acc);font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+h2{font-size:32px;letter-spacing:-.02em;margin:8px 0 12px}
+h3{margin:26px 0 8px}
+p,li{color:#d4daea}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:18px 0}
+.eli5{border-left:4px solid var(--acc3);background:#1a1710}
+.btn{background:var(--acc);color:#06231f;border:0;border-radius:999px;padding:11px 18px;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{padding:8px 12px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);cursor:pointer}
+.chip.on{border-color:var(--acc);color:var(--acc)}
+.prompt{font-family:ui-monospace,Menlo,monospace;background:#080a10;border:1px solid var(--line);border-radius:12px;padding:16px;min-height:64px}
+.prompt b{color:var(--acc)} .prompt em{color:var(--acc3);font-style:normal}
+input[type=range]{width:100%;accent-color:var(--acc)}
+table{width:100%;border-collapse:collapse;margin:14px 0}th,td{border-bottom:1px solid var(--line);padding:9px;text-align:left}
+.tok{display:inline-block;background:var(--panel2);border:1px solid var(--acc2);border-radius:8px;padding:2px 8px;margin:3px;font-family:ui-monospace,monospace}
+.timeline{display:grid;gap:10px}.tl{display:grid;grid-template-columns:74px 1fr;gap:14px}.tl b{color:var(--acc)}
+.quizq{margin:16px 0}.quizq button{display:block;width:100%;text-align:left;margin:7px 0;padding:11px 13px;border-radius:10px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);cursor:pointer}
+.quizq button.correct{border-color:var(--ok);background:#0d211a}.quizq button.wrong{border-color:var(--bad);background:#271117}
+.feedback{color:var(--mut);min-height:24px}
+.diag{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;text-align:center}
+.box{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:18px}
+.arrow{font-size:30px;color:var(--acc)}
+footer{color:var(--mut);font-size:14px;padding:30px 20px 60px;max-width:880px;margin:auto}
+@media(max-width:640px){.diag{grid-template-columns:1fr}.arrow{transform:rotate(90deg)}}
+</style></head><body>
+<header class="hero"><p class="kicker">Interactive tutorial · No maths required</p>
+<h1>LLMs, <span>from zero.</span></h1>
+<p>What a large language model actually does, how it's built, how it's trained — and why it sometimes confidently makes things up. Built from Wikipedia and the research literature.</p>
+<div class="row" style="justify-content:center;margin-top:26px"><a class="btn" href="#1">Start the class →</a><a class="btn ghost" href="#quiz">Skip to the quiz</a></div></header>
+<nav><a href="#1">1 What</a><a href="#2">2 Next word</a><a href="#3">3 Transformer</a><a href="#4">4 Training</a><a href="#5">5 History</a><a href="#6">6 Size</a><a href="#7">7 Limits</a><a href="#8">8 Safety</a><a href="#quiz">Quiz</a><a href="#sources">Sources</a><a href="#rag">RAG</a><a href="#agents">Agents</a><a href="#library">Library</a></nav>
+<main>
+
+<section id="1"><p class="kicker">Section 1</p><h2>What is an LLM?</h2>
+<p>A <b>large language model</b> is a machine-learning model — usually a neural network — trained on a vast amount of text to work with language: generating, summarising, translating and analysing it. ChatGPT, Claude and Gemini are built on LLMs.</p>
+<div class="card eli5"><b>Like you're 5:</b> a guessing machine for words. It has read a huge pile of books and learned which words usually follow which.</div>
+<p>It does not look facts up in a database. It has learned <i>patterns</i> from text. That one fact explains almost everything else on this page.</p></section>
+
+<section id="2"><p class="kicker">Section 2 · Try it</p><h2>It predicts the next word</h2>
+<p>Generative pre-trained transformers (GPTs) are trained to predict the next word. Given a prompt, the model outputs a probability for every possible next word, picks one, then repeats. Every impressive behaviour — reasoning, coding, translation — is built on this loop.</p>
+<div class="card"><h3>Next-word simulator</h3>
+<p>Pick a prompt, set the <b>temperature</b> (creativity), then generate. Low temperature = safe, predictable. High = wild.</p>
+<div class="row" id="prompts">
+<button class="chip on" data-p="cat">The cat sat on the</button>
+<button class="chip" data-p="sun">The sun rises in the</button>
+<button class="chip" data-p="water">Water boils at</button>
+</div>
+<label style="display:block;margin-top:16px">Temperature: <span id="tval">0.7</span></label>
+<input type="range" id="temp" min="0" max="2" step="0.1" value="0.7">
+<div class="prompt" id="out" style="margin-top:14px">The cat sat on the <em>…</em></div>
+<div class="row" style="margin-top:14px"><button class="btn" id="gen">Generate next word</button><button class="btn ghost" id="regen">Restart prompt</button></div>
+<p class="feedback" id="why"></p></div></section>
+
+<section id="3"><p class="kicker">Section 3</p><h2>Transformers &amp; attention</h2>
+<p>In 2017, Google researchers published <i>Attention Is All You Need</i>. The <b>transformer</b> reads all the words at once instead of one by one, and uses <b>attention</b>: for each word, it decides which other words matter most.</p>
+<div class="card"><h3>Attention demo</h3>
+<p>Click a word. See what it attends to.</p>
+<div class="row" id="attn"></div><p id="attnOut" style="margin-top:12px"><b>Click a word.</b></p></div>
+<p>Text is first split into <b>tokens</b> — chunks, sometimes whole words, sometimes parts of words — and each token becomes a number vector (an embedding). Tokens also get positional information, so order still matters. Most chatbots use a <b>decoder-only</b> transformer.</p>
+<h3>Encoder vs decoder</h3>
+<div class="diag"><div class="box"><b>ENCODER</b><br>Reads &amp; understands input.<br><small>BERT · translation source</small></div><div class="arrow">→</div><div class="box"><b>DECODER</b><br>Writes output, one word at a time.<br><small>GPT · ChatGPT</small></div></div>
+<p style="margin-top:12px">Original transformer (2017): both. BERT: encoder only. GPT: decoder only — which is why GPTs are next-word writers.</p>
+<h3>Tokeniser</h3>
+<p>Type anything. Watch it split into tokens (approximate, for teaching):</p>
+<div class="card"><input id="tokIn" value="The cat sat on the mat." style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#080a10;color:var(--ink)"><div id="tokOut" style="margin-top:12px"></div><p class="feedback">Word count ≠ token count. Rare words, URLs and code split into more tokens.</p></div></section>
+
+<section id="4"><p class="kicker">Section 4</p><h2>Training: pre-train, then fine-tune</h2>
+<table><tr><th>Stage</th><th>What happens</th><th>Cost / scale</th></tr>
+<tr><td><b>Pre-training</b></td><td>Predict next token over trillions of tokens: books, web, code. Learns grammar, patterns, common facts.</td><td>Massive compute. The expensive part.</td></tr>
+<tr><td><b>Fine-tuning</b></td><td>Continue training a pre-trained model on a smaller, specific dataset — e.g. instruction-following examples.</td><td>Far cheaper. Teaches behaviour, not facts.</td></tr>
+<tr><td><b>RLHF / alignment</b></td><td>Humans rank answers; the model learns to prefer helpful, safe ones.</td><td>Shapes tone, refusals, helpfulness.</td></tr></table>
+<p>The output of pre-training is a <i>base model</i>: an advanced autocomplete. It can complete text, but it isn't yet a polished assistant. Fine-tuning and alignment make it one. Inside the network, the learned numbers are called <b>parameters</b> (weights); training adjusts billions of them by backpropagation.</p>
+<div class="card"><h3>Scale slider</h3><label>Parameters: <span id="pval">8 billion</span></label><input type="range" id="params" min="1" max="5" step="1" value="2"><p class="feedback" id="pdesc"></p></div></section>
+
+<section id="5"><p class="kicker">Section 5</p><h2>History in brief</h2>
+<div class="timeline">
+<div class="tl"><b>1970s</b><span>n-gram models at IBM for speech recognition — count which words follow which.</span></div>
+<div class="tl"><b>2003–13</b><span>Neural language models, word embeddings (Word2Vec), recurrent networks (RNN/LSTM).</span></div>
+<div class="tl"><b>2017</b><span>Transformer: “Attention Is All You Need”.</span></div>
+<div class="tl"><b>2018–20</b><span>GPT-1, GPT-2, GPT-3 — decoder-only models get big and capable.</span></div>
+<div class="tl"><b>2022</b><span>ChatGPT launches. LLMs go mainstream.</span></div>
+<div class="tl"><b>2023+</b><span>GPT-4, multimodal models, open-weight models (Llama, Mistral) and reasoning models.</span></div></div></section>
+
+<section id="6"><p class="kicker">Section 6</p><h2>“Large” — parameters &amp; open vs closed</h2>
+<p>“Large” = many parameters. GPT-2 Small: 124 million. Llama 3 8B: 8 billion. Frontier models: hundreds of billions. Bigger usually means better — but more expensive, slower, and still capable of confident errors.</p>
+<p><b>Closed</b> models (e.g. GPT-4 historically): weights kept private, used via API. <b>Open-weight</b> models (e.g. Qwen, DeepSeek, Llama): weights downloadable to run locally. Open weights ≠ fully open source — licences vary.</p></section>
+
+<section id="7"><p class="kicker">Section 7</p><h2>Limits: it guesses</h2>
+<p>Because output is a plausible guess, not a lookup, models <b>hallucinate</b>: fluent, confident, wrong. Biased or inaccurate training data makes this worse. They can also be out of date (cut-off date), miss context outside the prompt, and be fooled by ambiguous prompts.</p>
+<div class="card eli5"><b>Rule of thumb:</b> use it as a brilliant autocomplete and drafting partner. Verify facts — especially dates, names, numbers — against a real source.</div></section>
+
+<section id="8"><p class="kicker">Section 8</p><h2>Harnesses, benchmarks &amp; safety</h2>
+<p>A bare model only predicts words. A <b>harness</b> (agent framework) gives it memory and tools — web search, files, code execution — so it can check itself and act. <b>Benchmarks</b> test reasoning, factual accuracy, alignment and safety. Benchmarks can be gamed or leaked into training data, so no single score tells the whole story.</p></section>
+
+<section id="quiz"><p class="kicker">Check yourself</p><h2>Quiz — 5 questions</h2>
+<div id="quizbox"></div>
+<div class="card"><b>Score: <span id="score">0</span> / 5</b> <span class="feedback" id="qmsg"></span></div></section>
+
+</main>
+<footer><b>Sources</b> — Wikipedia: <a href="https://en.wikipedia.org/wiki/Large_language_model">Large language model</a>, <a href="https://en.wikipedia.org/wiki/Transformer_(deep_learning)">Transformer (deep learning)</a>, <a href="https://en.wikipedia.org/wiki/Fine-tuning_(deep_learning)">Fine-tuning</a>. Web: Knovo “How LLMs actually work” (2026); Towards Data Science “How LLMs Work: Pre-Training to Post-Training” (2025); tutorialQ “How LLMs Work” (2026); hallucination survey, ACL Anthology (2025). Built 2026-12-20. Content is educational; verify facts before relying on them.
+<section id="rag"><h2>11 · RAG: give the model your documents</h2>
+<p><strong>RAG (Retrieval-Augmented Generation)</strong> is the standard fix for “the model doesn’t know my stuff”. Instead of training a new model, you split your documents into chunks, turn each into a <em>vector embedding</em> (numbers that capture meaning), and store them in a vector database. At question time the model retrieves the closest chunks and answers using them.</p>
+<ol><li>Chunk documents → 2. Embed each chunk → 3. Store vectors → 4. Retrieve top matches for a query → 5. Generate an answer grounded in those chunks, with citations.</li></ol>
+<p>Source: <em>Mastering LLM Applications with LangChain and Hugging Face</em> (2025) — retrieval, embeddings, vector stores and LangChain pipelines.</p></section>
+
+<section id="agents"><h2>12 · Agents, tools &amp; harnesses</h2>
+<p>An <strong>agent</strong> is an LLM in a loop: think → pick a tool → see the result → think again. Tools give it hands: web search, code execution, APIs, file reading. The <strong>harness</strong> is the code around the model that manages messages, tools, memory and permissions — the model alone is just a text predictor.</p>
+<p>Prompt patterns from <em>Prompt Engineering for Developers</em>: give a role, context, examples (few-shot), a clear output format, and iterate. Patterns: zero-shot, few-shot, chain-of-thought, role prompting, output constraints.</p>
+<p>Source: <em>Prompt Engineering for Developers</em> (2023) and <em>AI Agents Unleashed</em> (2025).</p></section>
+
+<section id="library"><h2>Library — your books, in the browser</h2>
+<p>Local only: files live in <code>books/</code> next to this page. PDFs open in the browser. EPUBs download (Safari has no EPUB reader). GitHub Pages version lists them only — 197&nbsp;MB is too big for GitHub.</p>
+<div class="cards"><a class="card" href="books/03_Obra_El_Cosmos_Mario_Villamor - copia.pdf"><strong>03 Obra El Cosmos Mario Villamor - copia</strong><br><span>PDF · open / download</span></a><a class="card" href="books/Black_Magick_The_Left_Hand_Path_Timo_z_library_sk,_1lib_sk,.pdf"><strong>Black Magick The Left Hand Path Timo z library sk, 1lib sk,</strong><br><span>PDF · open / download</span></a><a class="card" href="books/Book_of_Agares_A_Manifestation_Grimoi_z_library_sk,_1lib_sk,.epub"><strong>Book of Agares A Manifestation Grimoi z library sk, 1lib sk,</strong><br><span>EPUB · open / download</span></a><a class="card" href="books/Building_LLMs_for_Production_Enhancin_z_library_sk,_1lib_sk,.pdf"><strong>Building LLMs for Production Enhancin z library sk, 1lib sk,</strong><br><span>PDF · open / download</span></a><a class="card" href="books/Grimoire_of_the_Thorn_Blooded_Witch_z_library_sk,_1lib_sk,.epub"><strong>Grimoire of the Thorn Blooded Witch z library sk, 1lib sk,</strong><br><span>EPUB · open / download</span></a><a class="card" href="books/Herb_Magic_An_Introduction_to_Magical_z_library_sk,_1lib_sk,.pdf"><strong>Herb Magic An Introduction to Magical z library sk, 1lib sk,</strong><br><span>PDF · open / download</span></a><a class="card" href="books/LLM_Prompt_Engineering_For_Developers_z_library_sk,_1lib_sk,.pdf"><strong>LLM Prompt Engineering For Developers z library sk, 1lib sk,</strong><br><span>PDF · open / download</span></a><a class="card" href="books/LangChain_Crash_Course_Build_OpenAI_L_z_library_sk,_1lib_sk,.pdf"><strong>LangChain Crash Course Build OpenAI L z library sk, 1lib sk,</strong><br><span>PDF · open / download</span></a><a class="card" href="books/Left_Hand_Path_Mage_the_Awakening_z_library_sk,_1lib_sk,.pdf"><strong>Left Hand Path Mage the Awakening z library sk, 1lib sk,</strong><br><span>PDF · open / download</span></a><a class="card" href="books/Love_Magic_A_Handbook_of_Spells,_Cha_z_library_sk,_1lib_sk,.epub"><strong>Love Magic A Handbook of Spells, Cha z library sk, 1lib sk,</strong><br><span>EPUB · open / download</span></a><a class="card" href="books/Manifestation_Magic_21_Rituals,_Spell_z_library_sk,_1lib_sk,.epub"><strong>Manifestation Magic 21 Rituals, Spell z library sk, 1lib sk,</strong><br><span>EPUB · open / download</span></a><a class="card" href="books/Mastering_LLM_Applications_with_LangC_z_library_sk,_1lib_sk,.epub"><strong>Mastering LLM Applications with LangC z library sk, 1lib sk,</strong><br><span>EPUB · open / download</span></a><a class="card" href="books/Mystical_Words_of_Power_The_Magick_of_z_library_sk,_1lib_sk,.pdf"><strong>Mystical Words of Power The Magick of z library sk, 1lib sk,</strong><br><span>PDF · open / download</span></a><a class="card" href="books/Practical Lock Picking - A Physical Penetration Tester's Training Guide.pdf"><strong>Practical Lock Picking - A Physical Penetration Tester's Training Guide</strong><br><span>PDF · open / download</span></a><a class="card" href="books/Secret_Magic_Spells_of_the_Romany_Gyp_z_library_sk,_1lib_sk,.pdf"><strong>Secret Magic Spells of the Romany Gyp z library sk, 1lib sk,</strong><br><span>PDF · open / download</span></a><a class="card" href="books/Swift BAT, Fermi LAT, and the Blazar Sequence (1).pdf"><strong>Swift BAT, Fermi LAT, and the Blazar Sequence (1)</strong><br><span>PDF · open / download</span></a><a class="card" href="books/Swift BAT, Fermi LAT, and the Blazar Sequence.pdf"><strong>Swift BAT, Fermi LAT, and the Blazar Sequence</strong><br><span>PDF · open / download</span></a><a class="card" href="books/The_Crystal_Magic_Spell_Book_A_Beginn_z_library_sk,_1lib_sk,.epub"><strong>The Crystal Magic Spell Book A Beginn z library sk, 1lib sk,</strong><br><span>EPUB · open / download</span></a><a class="card" href="books/The_English_Runes_Secrets_of_Magic,_S_z_library_sk,_1lib_sk,.epub"><strong>The English Runes Secrets of Magic, S z library sk, 1lib sk,</strong><br><span>EPUB · open / download</span></a><a class="card" href="books/The_Galdrabók_An_Icelandic_Grimoire_z_library_sk,_1lib_sk,.pdf"><strong>The Galdrabók An Icelandic Grimoire z library sk, 1lib sk,</strong><br><span>PDF · open / download</span></a><a class="card" href="books/The_Grimoire_of_Armadel_S_L_MacGre_z_library_sk,_1lib_sk,.pdf"><strong>The Grimoire of Armadel S L MacGre z library sk, 1lib sk,</strong><br><span>PDF · open / download</span></a><a class="card" href="books/The_Left_Hand_Path_Asenath_Mason_z_library_sk,_1lib_sk,_z_lib.pdf"><strong>The Left Hand Path Asenath Mason z library sk, 1lib sk, z lib</strong><br><span>PDF · open / download</span></a><a class="card" href="books/True_Magic_Spells_That_Really_Work_D_z_library_sk,_1lib_sk,.epub"><strong>True Magic Spells That Really Work D z library sk, 1lib sk,</strong><br><span>EPUB · open / download</span></a><a class="card" href="books/Voodoo_sorcery_grimoire_Brujo_Negro_z_library_sk,_1lib_sk,_z_.pdf"><strong>Voodoo sorcery grimoire Brujo Negro z library sk, 1lib sk, z</strong><br><span>PDF · open / download</span></a><a class="card" href="books/Wicca_Book_of_Spells_The_Ultimate_Gui_z_library_sk,_1lib_sk,.pdf"><strong>Wicca Book of Spells The Ultimate Gui z library sk, 1lib sk,</strong><br><span>PDF · open / download</span></a><a class="card" href="books/Wild_Witchcraft_Folk_Herbalism,_Garde_z_library_sk,_1lib_sk,.epub"><strong>Wild Witchcraft Folk Herbalism, Garde z library sk, 1lib sk,</strong><br><span>EPUB · open / download</span></a><a class="card" href="books/Witchcraft_Wicca_for_Beginners,_Book_z_library_sk,_1lib_sk,.pdf"><strong>Witchcraft Wicca for Beginners, Book z library sk, 1lib sk,</strong><br><span>PDF · open / download</span></a></div></section>
+</footer>
+<script>
+const DATA={
+ cat:{prompt:"The cat sat on the",words:[["mat",.55],["chair",.2],["floor",.12],["roof",.08],["banana",.05]]},
+ sun:{prompt:"The sun rises in the",words:[["east",.9],["west",.05],["north",.03],["sky",.02]]},
+ water:{prompt:"Water boils at",words:[["100",.7],["212",.2],["90",.06],["50",.04]]}};
+let cur="cat",gen=[];
+function pick(ws,temp){let arr=ws.map(([w,p])=>[w,Math.pow(p,1/Math.max(.05,temp))]);let s=arr.reduce((a,x)=>a+x[1],0);let r=Math.random()*s;for(const [w,v] of arr){r-=v;if(r<=0)return w}return arr[0][0]}
+function render(){let base=DATA[cur].prompt;let txt=base+(gen.length?" "+gen.join(" "):" <em>…</em>");document.getElementById("out").innerHTML=txt.replace(/</g,"&lt;")}
+document.querySelectorAll("#prompts .chip").forEach(b=>b.onclick=()=>{document.querySelectorAll("#prompts .chip").forEach(x=>x.classList.remove("on"));b.classList.add("on");cur=b.dataset.p;gen=[];render();document.getElementById("why").textContent=""});
+document.getElementById("temp").oninput=e=>document.getElementById("tval").textContent=e.target.value;
+document.getElementById("gen").onclick=()=>{gen.push(pick(DATA[cur].words,parseFloat(document.getElementById("temp").value)));render();document.getElementById("why").textContent="Guessed from probabilities — a sample, not a lookup. Try a higher temperature."};
+document.getElementById("regen").onclick=()=>{gen=[];render()};
+render();
+const ATTN={"The":["cat"],"cat":["The","sat"],"sat":["cat","on"],"on":["sat","the"],"the":["on","mat"],"mat":["cat","sat","the"]};
+const attnEl=document.getElementById("attn");
+Object.keys(ATTN).forEach(w=>{let b=document.createElement("button");b.className="chip";b.textContent=w;b.onclick=()=>{document.querySelectorAll("#attn .chip").forEach(x=>x.classList.remove("on"));b.classList.add("on");document.getElementById("attnOut").innerHTML=`<b>${w}</b> pays most attention to: <b>${ATTN[w].join(", ")}</b>.`};attnEl.appendChild(b)});
+function tok(s){let parts=s.match(/[A-Za-z]+|[^\sA-Za-z]+|\s+/g)||[];return parts.filter(p=>p.trim()).map(p=>p.length>8?p.slice(0,5)+"·"+p.slice(-3):p)}
+function showTok(){document.getElementById("tokOut").innerHTML=tok(document.getElementById("tokIn").value).map(t=>`<span class="tok">${t.replace(/</g,"&lt;")}</span>`).join("")}
+document.getElementById("tokIn").oninput=showTok;showTok();
+const PD={1:"124M — GPT-2 Small (2019). A toy by today's standards, but already a next-word model.",2:"8B — Llama 3 8B class. Runs on good consumer hardware with quantisation.",3:"70B — strong open model. Needs serious GPUs.",4:"~200B — GPT-4o-class estimate. Data-centre scale.",5:"405B — Llama 3 405B. Frontier open-weight territory."};
+const PN={1:"124 million",2:"8 billion",3:"70 billion",4:"~200 billion",5:"405 billion"};
+document.getElementById("params").oninput=e=>{document.getElementById("pval").textContent=PN[e.target.value];document.getElementById("pdesc").textContent=PD[e.target.value]};
+document.getElementById("pdesc").textContent=PD[2];
+const QUIZ=[
+ {q:"What is an LLM fundamentally doing?",opts:["Looking facts up in a database","Predicting the next word from patterns","Thinking like a human","Searching the web"],a:1,why:"Next-token prediction over patterns learned from vast text."},
+ {q:"Which model is decoder-only?",opts:["BERT","GPT","Both","Neither"],a:1,why:"GPT writes word by word. BERT is encoder-only."},
+ {q:"What does fine-tuning do?",opts:["Trains from scratch","Adapts a pre-trained model to a specific task","Deletes bad data","Adds a web browser"],a:1,why:"Reuse pre-trained knowledge, train further on specific data."},
+ {q:"A hallucination is…",opts:["A security bug","A fluent, confident wrong answer","A type of token","A training stage"],a:1,why:"Plausible-sounding but false — the price of guessing."},
+ {q:"Attention lets a transformer…",opts:["Remember forever","Decide which other words matter for each word","Translate automatically","Run faster on phones"],a:1,why:"Self-attention weighs context across the whole input at once."}];
+let answered=0,score=0;
+const qb=document.getElementById("quizbox");
+QUIZ.forEach((item,i)=>{let d=document.createElement("div");d.className="card quizq";d.innerHTML=`<b>Q${i+1}.</b> ${item.q}`;item.opts.forEach((o,j)=>{let b=document.createElement("button");b.textContent=o;b.onclick=()=>{if(b.dataset.done)return;d.querySelectorAll("button").forEach(x=>x.dataset.done=1);if(j===item.a){b.classList.add("correct");score++}else{b.classList.add("wrong");d.querySelectorAll("button")[item.a].classList.add("correct")}answered++;document.getElementById("score").textContent=score;let f=document.createElement("p");f.className="feedback";f.textContent=item.why;d.appendChild(f);if(answered===QUIZ.length)document.getElementById("qmsg").textContent=score>=4?"Strong. Revisit the ones you missed in the sections above.":score>=2?"Getting there — re-read sections 2–4, then retry.":"Re-read sections 1–4, then come back. The outline is the map."};d.appendChild(b)});qb.appendChild(d)});
+</script></body></html>
